@@ -1,44 +1,21 @@
-name: NPM Publish
+name: Stage npm publish
 
 on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
 
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-stage-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Ensure tag matches package.json version
-        run: |
-          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
-          PKG_VERSION=$(node -p "require('./package.json').version")
-
-          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
-            echo "❌ Tag version (v$TAG_VERSION) does not match package.json version ($PKG_VERSION)"
-            exit 1
-          fi
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org/
-
-      - name: Install dependencies and build
-        run: npm ci --ignore-scripts
-
-      - name: Lint
-        run: npm run lint:errors
-
-      - name: Test
-        run: npm run test:ci
-
-      - name: Publish
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
+    uses: ChopLogic/chop-logic-ci-cd/.github/workflows/npm-stage-publish.yml@6f51e471e18c85ff28ecacb035acfe1386542199
+    with:
+      package-name: chop-logic-components
+      artifact-directory: dist

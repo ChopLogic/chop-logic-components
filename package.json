@@ -119,6 +119,7 @@
   "homepage": "https://choplogic.github.io/chop-logic-components",
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
+    "@choplogic/release-tooling": "github:ChopLogic/chop-logic-ci-cd#6f51e471e18c85ff28ecacb035acfe1386542199",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@storybook/addon-a11y": "^10.6.5",

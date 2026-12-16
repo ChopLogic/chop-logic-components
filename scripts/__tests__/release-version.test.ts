@@ -11,6 +11,9 @@ describe('runReleaseVersion', () => {
     const runCommand = vi.fn((command: string, args: string[], options?: { capture?: boolean }) => {
       calls.push([command, [...args]]);
       if (options?.capture) {
+        if (command === 'npm') {
+          return 'v9.9.9';
+        }
         return new Map([
           ['branch --show-current', 'main'],
           ['status --porcelain', ''],
@@ -35,6 +38,7 @@ describe('runReleaseVersion', () => {
       ['git', ['fetch', '--prune', 'origin', 'main']],
       ['git', ['rev-parse', 'HEAD']],
       ['git', ['rev-parse', 'origin/main']],
+      ['npm', ['version', 'patch', '--no-git-tag-version', '--dry-run']],
       ['npm', ['version', 'patch', '--no-git-tag-version']],
       ['git', ['add', 'package.json', 'package-lock.json']],
       ['git', ['commit', '-m', 'chore: release v9.9.9']],

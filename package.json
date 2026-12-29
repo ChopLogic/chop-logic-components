@@ -70,7 +70,7 @@
   "scripts": {
     "start": "storybook dev -p 6006 --no-open",
     "prepublishOnly": "npm run build",
-    "build": "vite build && node scripts/generate-exports.js",
+    "build": "vite build && node scripts/generate-exports.js && node scripts/fix-dts-extensions.js",
     "build:storybook": "storybook build",
     "upgrade:storybook": "npx storybook@latest upgrade",
     "prepare": "npm run build && husky",
@@ -84,6 +84,7 @@
     "lint:warnings": "biome check --diagnostic-level warn --max-diagnostics 100",
     "lint:fix": "biome check --write",
     "typecheck": "tsc --pretty --noEmit",
+    "check:types-consumer": "tsc -p scripts/dts-check/tsconfig.nodenext.json && tsc -p scripts/dts-check/tsconfig.bundler.json",
     "test": "vitest --watch",
     "test:ci": "vitest run --passWithNoTests",
     "a11y": "npm run build:storybook && start-server-and-test 'http-server storybook-static -p 6006 -s' http://127.0.0.1:6006 'test-storybook'",

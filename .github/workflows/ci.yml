@@ -40,3 +40,6 @@ jobs:
 
       - name: Build library
         run: npm run build
+
+      - name: Check published types (nodenext + bundler)
+        run: npm run check:types-consumer

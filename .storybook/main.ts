@@ -30,5 +30,19 @@ const config: StorybookConfig = {
   typescript: {
     reactDocgen: 'react-docgen-typescript',
   },
+  storySorts: [
+    {
+      order: [
+        'Introduction',
+        'Atoms',
+        'Molecules',
+        'Organisms',
+        'Hooks',
+        'Utilities',
+        'Theming',
+        '*',
+      ],
+    },
+  ],
 };
 export default config;

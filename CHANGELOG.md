@@ -4,6 +4,22 @@ All notable changes to this project will be listed in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/fix-dts-extensions.js` build step that adds explicit extensions (`.js` or `/index.js`) to relative imports in the emitted `dist/**/*.d.ts` files; the build fails if a relative import cannot be resolved
+- `check:types-consumer` script and CI step that type-check the built package from a consumer fixture under both `moduleResolution: nodenext` and `bundler`
+- Added new Claude skills for working with Storybook
+
+### Fixed
+
+- Published type declarations failing to resolve under `moduleResolution: node16` / `nodenext` (TS2834 / TS2305 on every import from `chop-logic-components`) because relative imports in the `.d.ts` files had no file extensions ([#265](https://github.com/ChopLogic/chop-logic-components/issues/265))
+
+### Changed
+
+- Upgraded Storybook to v11.1.2 and updated npm dependencies
+
 ## [4.7.0] - 2026-11-02
 
 ### Added

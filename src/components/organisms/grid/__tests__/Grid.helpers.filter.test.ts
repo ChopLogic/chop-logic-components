@@ -71,39 +71,43 @@ function expectedMatchesCondition(fieldValue: unknown, condition: GridFilterCond
 describe('filterGridData - Property-Based Tests', () => {
   // Feature: grid-column-filtering, Property 1: Single-condition predicate correctness
   describe('Single-condition predicate correctness', () => {
-    it('should retain a row if and only if the type predicate holds for the coerced, case-normalized field value', () => {
+    it('should retain a row if and only if the type predicate holds for the coerced, case-normalized field value', async () => {
       const fieldName = 'testField';
 
-      fc.assert(
-        fc.property(gridItemsWithFieldArb(fieldName), filterConditionArb, (items, condition) => {
-          const filterState: GridFilterState = {
-            [fieldName]: [condition],
-          };
+      await fc.assert(
+        fc.asyncProperty(
+          gridItemsWithFieldArb(fieldName),
+          filterConditionArb,
+          (items, condition) => {
+            const filterState: GridFilterState = {
+              [fieldName]: [condition],
+            };
 
-          const result = filterGridData(items, filterState);
+            const result = filterGridData(items, filterState);
 
-          // For each item, verify the result matches the expected predicate
-          for (const item of items) {
-            const shouldBeRetained = expectedMatchesCondition(item[fieldName], condition);
-            const isRetained = result.includes(item);
+            // For each item, verify the result matches the expected predicate
+            for (const item of items) {
+              const shouldBeRetained = expectedMatchesCondition(item[fieldName], condition);
+              const isRetained = result.includes(item);
 
-            expect(isRetained).toBe(shouldBeRetained);
-          }
+              expect(isRetained).toBe(shouldBeRetained);
+            }
 
-          // Also verify all retained items are from the original dataset
-          for (const retainedItem of result) {
-            expect(items).toContain(retainedItem);
-          }
-        }),
+            // Also verify all retained items are from the original dataset
+            for (const retainedItem of result) {
+              expect(items).toContain(retainedItem);
+            }
+          },
+        ),
         { numRuns: 100 },
       );
     });
 
-    it('should correctly apply StartsWith predicate', () => {
+    it('should correctly apply StartsWith predicate', async () => {
       const fieldName = 'name';
 
-      fc.assert(
-        fc.property(
+      await fc.assert(
+        fc.asyncProperty(
           gridItemsWithFieldArb(fieldName),
           nonBlankStringArb,
           fc.boolean(),
@@ -136,11 +140,11 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('should correctly apply Includes predicate', () => {
+    it('should correctly apply Includes predicate', async () => {
       const fieldName = 'description';
 
-      fc.assert(
-        fc.property(
+      await fc.assert(
+        fc.asyncProperty(
           gridItemsWithFieldArb(fieldName),
           nonBlankStringArb,
           fc.boolean(),
@@ -173,11 +177,11 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('should correctly apply Equals predicate', () => {
+    it('should correctly apply Equals predicate', async () => {
       const fieldName = 'status';
 
-      fc.assert(
-        fc.property(
+      await fc.assert(
+        fc.asyncProperty(
           gridItemsWithFieldArb(fieldName),
           nonBlankStringArb,
           fc.boolean(),
@@ -210,11 +214,11 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('should handle case-insensitive matching correctly', () => {
+    it('should handle case-insensitive matching correctly', async () => {
       const fieldName = 'text';
 
-      fc.assert(
-        fc.property(
+      await fc.assert(
+        fc.asyncProperty(
           gridItemsWithFieldArb(fieldName),
           filterTypeArb,
           nonBlankStringArb,
@@ -261,11 +265,11 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('should handle case-sensitive matching correctly', () => {
+    it('should handle case-sensitive matching correctly', async () => {
       const fieldName = 'code';
 
-      fc.assert(
-        fc.property(
+      await fc.assert(
+        fc.asyncProperty(
           gridItemsWithFieldArb(fieldName),
           filterTypeArb,
           nonBlankStringArb,
@@ -312,24 +316,28 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('should preserve row order in the filtered result', () => {
+    it('should preserve row order in the filtered result', async () => {
       const fieldName = 'value';
 
-      fc.assert(
-        fc.property(gridItemsWithFieldArb(fieldName), filterConditionArb, (items, condition) => {
-          const filterState: GridFilterState = {
-            [fieldName]: [condition],
-          };
+      await fc.assert(
+        fc.asyncProperty(
+          gridItemsWithFieldArb(fieldName),
+          filterConditionArb,
+          (items, condition) => {
+            const filterState: GridFilterState = {
+              [fieldName]: [condition],
+            };
 
-          const result = filterGridData(items, filterState);
+            const result = filterGridData(items, filterState);
 
-          // Verify the order of retained items matches their original order
-          const expectedOrder = items.filter((item) =>
-            expectedMatchesCondition(item[fieldName], condition),
-          );
+            // Verify the order of retained items matches their original order
+            const expectedOrder = items.filter((item) =>
+              expectedMatchesCondition(item[fieldName], condition),
+            );
 
-          expect(result).toEqual(expectedOrder);
-        }),
+            expect(result).toEqual(expectedOrder);
+          },
+        ),
         { numRuns: 100 },
       );
     });
@@ -397,9 +405,9 @@ describe('filterGridData - Property-Based Tests', () => {
      */
     const generalGridDataArb = fc.array(generalGridItemArb, { minLength: 0, maxLength: 50 });
 
-    it('returns data unchanged when filterState is empty', () => {
-      fc.assert(
-        fc.property(generalGridDataArb, (data) => {
+    it('returns data unchanged when filterState is empty', async () => {
+      await fc.assert(
+        fc.asyncProperty(generalGridDataArb, (data) => {
           const emptyFilterState: GridFilterState = {};
           const result = filterGridData(data, emptyFilterState);
 
@@ -412,9 +420,9 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('returns data unchanged when all conditions have empty or whitespace-only values', () => {
-      fc.assert(
-        fc.property(generalGridDataArb, blankFilterStateArb, (data, filterState) => {
+    it('returns data unchanged when all conditions have empty or whitespace-only values', async () => {
+      await fc.assert(
+        fc.asyncProperty(generalGridDataArb, blankFilterStateArb, (data, filterState) => {
           const result = filterGridData(data, filterState);
 
           // Same membership and order
@@ -426,9 +434,9 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('adding a blank condition to an empty state does not change the result', () => {
-      fc.assert(
-        fc.property(
+    it('adding a blank condition to an empty state does not change the result', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           generalGridDataArb,
           blankConditionArb,
           fc.constantFrom('name', 'age', 'email', 'active'),
@@ -448,9 +456,9 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('removing a blank condition from a state does not change the result', () => {
-      fc.assert(
-        fc.property(
+    it('removing a blank condition from a state does not change the result', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           generalGridDataArb,
           blankConditionArb,
           fc.constantFrom('name', 'age', 'email'),
@@ -469,9 +477,9 @@ describe('filterGridData - Property-Based Tests', () => {
       );
     });
 
-    it('multiple blank conditions across multiple columns still return data unchanged', () => {
-      fc.assert(
-        fc.property(
+    it('multiple blank conditions across multiple columns still return data unchanged', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           generalGridDataArb,
           fc.array(blankConditionArb, { minLength: 1, maxLength: 5 }),
           fc.array(blankConditionArb, { minLength: 1, maxLength: 5 }),
@@ -532,11 +540,11 @@ describe('Property 5: Condition-order independence', () => {
    * _For all_ datasets and sets of conditions, applying the conditions in any order
    * produces the same result — identical membership and identical (source) row order.
    */
-  it('shuffling conditions within a single column produces the same filtered result', () => {
+  it('shuffling conditions within a single column produces the same filtered result', async () => {
     const field = 'name';
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         fc.array(gridItemWithFieldArb(field), { minLength: 0, maxLength: 20 }),
         fc.array(filterConditionArb, { minLength: 2, maxLength: 5 }),
         fc.integer({ min: 1, max: 1000 }),
@@ -558,11 +566,11 @@ describe('Property 5: Condition-order independence', () => {
     );
   });
 
-  it('shuffling the order of columns in filter state produces the same filtered result', () => {
+  it('shuffling the order of columns in filter state produces the same filtered result', async () => {
     const fields = ['name', 'status', 'category'];
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         fc.array(gridItemWithFieldsArb(fields), { minLength: 0, maxLength: 20 }),
         fc.record({
           name: fc.array(filterConditionArb, { minLength: 1, maxLength: 3 }),
@@ -595,11 +603,11 @@ describe('Property 5: Condition-order independence', () => {
     );
   });
 
-  it('shuffling both conditions within columns and column order produces the same filtered result', () => {
+  it('shuffling both conditions within columns and column order produces the same filtered result', async () => {
     const fields = ['field1', 'field2'];
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         fc.array(gridItemWithFieldsArb(fields), { minLength: 0, maxLength: 15 }),
         fc.array(filterConditionArb, { minLength: 1, maxLength: 4 }),
         fc.array(filterConditionArb, { minLength: 1, maxLength: 4 }),
@@ -630,11 +638,11 @@ describe('Property 5: Condition-order independence', () => {
     );
   });
 
-  it('applying conditions one at a time in different orders produces the same final result', () => {
+  it('applying conditions one at a time in different orders produces the same final result', async () => {
     const field = 'value';
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         fc.array(gridItemWithFieldArb(field), { minLength: 0, maxLength: 15 }),
         fc.array(filterConditionArb, { minLength: 2, maxLength: 4 }),
         fc.integer({ min: 1, max: 1000 }),
@@ -722,11 +730,11 @@ describe('Property 3: Conjunction (AND) within and across columns', () => {
    * Req 7.2: WHERE multiple columns have Active_Filters, THE Filter_Grid_Data SHALL retain
    * a row only if the row satisfies the Active_Filters of every filtered column.
    */
-  it('retains a row if and only if it satisfies every active condition (single column, multiple conditions - Req 7.1)', () => {
+  it('retains a row if and only if it satisfies every active condition (single column, multiple conditions - Req 7.1)', async () => {
     const fieldName = 'name';
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         fc.array(gridItemWithFieldsArb([fieldName]), { minLength: 0, maxLength: 30 }),
         fc.array(filterConditionArb, { minLength: 1, maxLength: 5 }),
         (data, conditions) => {
@@ -760,11 +768,11 @@ describe('Property 3: Conjunction (AND) within and across columns', () => {
     );
   });
 
-  it('retains a row if and only if it satisfies every active condition (multiple columns - Req 7.2)', () => {
+  it('retains a row if and only if it satisfies every active condition (multiple columns - Req 7.2)', async () => {
     const fields = ['name', 'status'];
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterConditionArb,
         filterConditionArb,
@@ -798,7 +806,7 @@ describe('Property 3: Conjunction (AND) within and across columns', () => {
     );
   });
 
-  it('retains a row if and only if it satisfies every active condition (general case with multiple columns and conditions)', () => {
+  it('retains a row if and only if it satisfies every active condition (general case with multiple columns and conditions)', async () => {
     const fields = ['col1', 'col2', 'col3'];
 
     // Arbitrary for filter state with 1-3 columns, each with 0-3 conditions
@@ -811,8 +819,8 @@ describe('Property 3: Conjunction (AND) within and across columns', () => {
       })
       .filter((state) => state.col1.length > 0 || state.col2.length > 0 || state.col3.length > 0);
 
-    fc.assert(
-      fc.property(gridItemsWithFieldsArb(fields), filterStateArb, (data, filterState) => {
+    await fc.assert(
+      fc.asyncProperty(gridItemsWithFieldsArb(fields), filterStateArb, (data, filterState) => {
         const result = filterGridData(data, filterState);
 
         // Verify each retained row satisfies ALL conditions on ALL filtered columns
@@ -838,11 +846,11 @@ describe('Property 3: Conjunction (AND) within and across columns', () => {
     );
   });
 
-  it('preserves the original row order for retained rows', () => {
+  it('preserves the original row order for retained rows', async () => {
     const fields = ['name', 'category'];
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterConditionArb,
         filterConditionArb,
@@ -897,11 +905,11 @@ describe('Property 6: Case-insensitive is a superset of case-sensitive', () => {
   const gridItemsWithFieldArb = (fieldName: string) =>
     fc.array(gridItemWithFieldArb(fieldName), { minLength: 0, maxLength: 50 });
 
-  it('rows retained with caseSensitive=true are always a subset of rows retained with caseSensitive=false', () => {
+  it('rows retained with caseSensitive=true are always a subset of rows retained with caseSensitive=false', async () => {
     const fieldName = 'testField';
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldArb(fieldName),
         filterTypeArb,
         nonBlankStringArb,
@@ -944,11 +952,11 @@ describe('Property 6: Case-insensitive is a superset of case-sensitive', () => {
     );
   });
 
-  it('case-insensitive result is a superset for StartsWith filter type', () => {
+  it('case-insensitive result is a superset for StartsWith filter type', async () => {
     const fieldName = 'name';
 
-    fc.assert(
-      fc.property(gridItemsWithFieldArb(fieldName), nonBlankStringArb, (data, filterValue) => {
+    await fc.assert(
+      fc.asyncProperty(gridItemsWithFieldArb(fieldName), nonBlankStringArb, (data, filterValue) => {
         const caseSensitiveCondition: GridFilterCondition = {
           type: GridFilterType.StartsWith,
           value: filterValue,
@@ -974,11 +982,11 @@ describe('Property 6: Case-insensitive is a superset of case-sensitive', () => {
     );
   });
 
-  it('case-insensitive result is a superset for Includes filter type', () => {
+  it('case-insensitive result is a superset for Includes filter type', async () => {
     const fieldName = 'description';
 
-    fc.assert(
-      fc.property(gridItemsWithFieldArb(fieldName), nonBlankStringArb, (data, filterValue) => {
+    await fc.assert(
+      fc.asyncProperty(gridItemsWithFieldArb(fieldName), nonBlankStringArb, (data, filterValue) => {
         const caseSensitiveCondition: GridFilterCondition = {
           type: GridFilterType.Includes,
           value: filterValue,
@@ -1004,11 +1012,11 @@ describe('Property 6: Case-insensitive is a superset of case-sensitive', () => {
     );
   });
 
-  it('case-insensitive result is a superset for Equals filter type', () => {
+  it('case-insensitive result is a superset for Equals filter type', async () => {
     const fieldName = 'status';
 
-    fc.assert(
-      fc.property(gridItemsWithFieldArb(fieldName), nonBlankStringArb, (data, filterValue) => {
+    await fc.assert(
+      fc.asyncProperty(gridItemsWithFieldArb(fieldName), nonBlankStringArb, (data, filterValue) => {
         const caseSensitiveCondition: GridFilterCondition = {
           type: GridFilterType.Equals,
           value: filterValue,
@@ -1034,11 +1042,11 @@ describe('Property 6: Case-insensitive is a superset of case-sensitive', () => {
     );
   });
 
-  it('case-sensitive can exclude rows that case-insensitive includes (demonstrates proper superset)', () => {
+  it('case-sensitive can exclude rows that case-insensitive includes (demonstrates proper superset)', async () => {
     const fieldName = 'text';
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldArb(fieldName),
         filterTypeArb,
         nonBlankStringArb,
@@ -1117,11 +1125,11 @@ describe('Property 6: Case-insensitive is a superset of case-sensitive', () => {
     );
   });
 
-  it('with multiple conditions, case-insensitive result is still a superset of case-sensitive result', () => {
+  it('with multiple conditions, case-insensitive result is still a superset of case-sensitive result', async () => {
     const fieldName = 'data';
 
-    fc.assert(
-      fc.property(
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldArb(fieldName),
         fc.array(
           fc.record({
@@ -1218,9 +1226,9 @@ describe('Property 7: String-coercion equivalence', () => {
     'mixedField',
   ];
 
-  it('filtering produces the same result as filtering pre-coerced data (single condition)', () => {
-    fc.assert(
-      fc.property(
+  it('filtering produces the same result as filtering pre-coerced data (single condition)', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         mixedTypeDatasetArb,
         fc.constantFrom(...fieldNames),
         filterConditionArb,
@@ -1246,9 +1254,9 @@ describe('Property 7: String-coercion equivalence', () => {
     );
   });
 
-  it('filtering produces the same result as filtering pre-coerced data (multiple conditions on one field)', () => {
-    fc.assert(
-      fc.property(
+  it('filtering produces the same result as filtering pre-coerced data (multiple conditions on one field)', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         mixedTypeDatasetArb,
         fc.constantFrom(...fieldNames),
         fc.array(filterConditionArb, { minLength: 1, maxLength: 4 }),
@@ -1271,7 +1279,7 @@ describe('Property 7: String-coercion equivalence', () => {
     );
   });
 
-  it('filtering produces the same result as filtering pre-coerced data (conditions across multiple fields)', () => {
+  it('filtering produces the same result as filtering pre-coerced data (conditions across multiple fields)', async () => {
     // Arbitrary for filter state across multiple fields
     const multiFieldFilterStateArb = fc
       .record({
@@ -1288,8 +1296,8 @@ describe('Property 7: String-coercion equivalence', () => {
           state.mixedField.length > 0,
       );
 
-    fc.assert(
-      fc.property(mixedTypeDatasetArb, multiFieldFilterStateArb, (data, filterState) => {
+    await fc.assert(
+      fc.asyncProperty(mixedTypeDatasetArb, multiFieldFilterStateArb, (data, filterState) => {
         // Filter the original dataset
         const resultOriginal = filterGridData(data, filterState);
 
@@ -1306,9 +1314,9 @@ describe('Property 7: String-coercion equivalence', () => {
     );
   });
 
-  it('null and undefined field values are treated equivalently to empty string', () => {
-    fc.assert(
-      fc.property(filterConditionArb, (condition) => {
+  it('null and undefined field values are treated equivalently to empty string', async () => {
+    await fc.assert(
+      fc.asyncProperty(filterConditionArb, (condition) => {
         // Create three items: one with null, one with undefined, one with empty string
         const itemWithNull: GridItem = { id: 'null-item', value: null };
         const itemWithUndefined: GridItem = { id: 'undefined-item', value: undefined };
@@ -1334,9 +1342,9 @@ describe('Property 7: String-coercion equivalence', () => {
     );
   });
 
-  it('numeric values are filtered by their string representation', () => {
-    fc.assert(
-      fc.property(
+  it('numeric values are filtered by their string representation', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.integer({ min: -1000, max: 1000 }),
         filterTypeArb,
         fc.boolean(),
@@ -1364,9 +1372,9 @@ describe('Property 7: String-coercion equivalence', () => {
     );
   });
 
-  it('boolean values are filtered by their string representation ("true" or "false")', () => {
-    fc.assert(
-      fc.property(fc.boolean(), filterTypeArb, (boolValue, filterType) => {
+  it('boolean values are filtered by their string representation ("true" or "false")', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.boolean(), filterTypeArb, (boolValue, filterType) => {
         const item: GridItem = { id: 'bool-item', value: boolValue };
         const stringBool = String(boolValue); // "true" or "false"
 
@@ -1388,12 +1396,12 @@ describe('Property 7: String-coercion equivalence', () => {
     );
   });
 
-  it('type conversion is transparent: the filter sees only the string form', () => {
+  it('type conversion is transparent: the filter sees only the string form', async () => {
     // This test verifies that different types that produce the same string
     // are treated identically by the filter
 
-    fc.assert(
-      fc.property(filterConditionArb, (condition) => {
+    await fc.assert(
+      fc.asyncProperty(filterConditionArb, (condition) => {
         // Create items with different types that all coerce to the same string
         // For example: number 42 and string "42"
         const itemNumber: GridItem = { id: 'number-42', value: 42 };
@@ -1414,7 +1422,7 @@ describe('Property 7: String-coercion equivalence', () => {
     );
   });
 
-  it('mixed-type datasets filter identically to their string-coerced equivalents', () => {
+  it('mixed-type datasets filter identically to their string-coerced equivalents', async () => {
     // Arbitrary that generates items with truly diverse types
     const diverseItemArb = fc
       .record({
@@ -1433,8 +1441,8 @@ describe('Property 7: String-coercion equivalence', () => {
 
     const diverseDatasetArb = fc.array(diverseItemArb, { minLength: 0, maxLength: 30 });
 
-    fc.assert(
-      fc.property(diverseDatasetArb, filterConditionArb, (data, condition) => {
+    await fc.assert(
+      fc.asyncProperty(diverseDatasetArb, filterConditionArb, (data, condition) => {
         const filterState: GridFilterState = { field: [condition] };
 
         // Filter original
@@ -1521,9 +1529,9 @@ describe('Property 8: Filter-before-sort pipeline equivalence', () => {
 
   const fields = ['name', 'value', 'status', 'amount'];
 
-  it('the sorted-filtered result contains exactly the rows from the filtered result (same membership)', () => {
-    fc.assert(
-      fc.property(
+  it('the sorted-filtered result contains exactly the rows from the filtered result (same membership)', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterStateArb(fields),
         sortStateArb,
@@ -1548,9 +1556,9 @@ describe('Property 8: Filter-before-sort pipeline equivalence', () => {
     );
   });
 
-  it('no non-matching row appears in the sorted output (exclusion property)', () => {
-    fc.assert(
-      fc.property(
+  it('no non-matching row appears in the sorted output (exclusion property)', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterStateArb(fields),
         sortStateArb,
@@ -1582,9 +1590,9 @@ describe('Property 8: Filter-before-sort pipeline equivalence', () => {
     );
   });
 
-  it('sorting preserves filtering: sort(filter(data)) has same membership as filter(data)', () => {
-    fc.assert(
-      fc.property(
+  it('sorting preserves filtering: sort(filter(data)) has same membership as filter(data)', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterConditionArb,
         activeSortStateArb,
@@ -1609,9 +1617,9 @@ describe('Property 8: Filter-before-sort pipeline equivalence', () => {
     );
   });
 
-  it('pipeline result is a reordering of the filtered result (same items, possibly different order)', () => {
-    fc.assert(
-      fc.property(
+  it('pipeline result is a reordering of the filtered result (same items, possibly different order)', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterStateArb(fields),
         activeSortStateArb,
@@ -1639,9 +1647,9 @@ describe('Property 8: Filter-before-sort pipeline equivalence', () => {
     );
   });
 
-  it('sorting does not add rows that the filter excluded', () => {
-    fc.assert(
-      fc.property(
+  it('sorting does not add rows that the filter excluded', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterConditionArb,
         activeSortStateArb,
@@ -1663,24 +1671,28 @@ describe('Property 8: Filter-before-sort pipeline equivalence', () => {
     );
   });
 
-  it('with null sort (no sorting), the pipeline result equals the filtered result exactly', () => {
-    fc.assert(
-      fc.property(gridItemsWithFieldsArb(fields), filterStateArb(fields), (data, filterState) => {
-        const nullSortState: GridSortState = { field: null, direction: null };
+  it('with null sort (no sorting), the pipeline result equals the filtered result exactly', async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        gridItemsWithFieldsArb(fields),
+        filterStateArb(fields),
+        (data, filterState) => {
+          const nullSortState: GridSortState = { field: null, direction: null };
 
-        const filteredData = filterGridData(data, filterState);
-        const pipelineResult = sortGridData(filteredData, nullSortState);
+          const filteredData = filterGridData(data, filterState);
+          const pipelineResult = sortGridData(filteredData, nullSortState);
 
-        // With null sort, the result should be exactly the filtered data (same order)
-        expect(pipelineResult).toEqual(filteredData);
-      }),
+          // With null sort, the result should be exactly the filtered data (same order)
+          expect(pipelineResult).toEqual(filteredData);
+        },
+      ),
       { numRuns: 100 },
     );
   });
 
-  it('with empty filter state, the pipeline result equals sorted original data', () => {
-    fc.assert(
-      fc.property(gridItemsWithFieldsArb(fields), activeSortStateArb, (data, sortState) => {
+  it('with empty filter state, the pipeline result equals sorted original data', async () => {
+    await fc.assert(
+      fc.asyncProperty(gridItemsWithFieldsArb(fields), activeSortStateArb, (data, sortState) => {
         const emptyFilterState: GridFilterState = {};
 
         const filteredData = filterGridData(data, emptyFilterState);
@@ -1697,9 +1709,9 @@ describe('Property 8: Filter-before-sort pipeline equivalence', () => {
     );
   });
 
-  it('filter then sort does not change item references (items are the same objects)', () => {
-    fc.assert(
-      fc.property(
+  it('filter then sort does not change item references (items are the same objects)', async () => {
+    await fc.assert(
+      fc.asyncProperty(
         gridItemsWithFieldsArb(fields),
         filterStateArb(fields),
         activeSortStateArb,

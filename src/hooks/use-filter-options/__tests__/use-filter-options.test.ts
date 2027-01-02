@@ -154,9 +154,9 @@ describe('useFilterOptions - Property-Based Tests', () => {
    * a subset of the original options (every filtered option exists in the original array).
    */
   describe('Property 1: Filter Subset Invariant', () => {
-    it('filtered options are always a subset of original options', () => {
-      fc.assert(
-        fc.property(optionsArrayArb, filterQueryArb, (options, query) => {
+    it('filtered options are always a subset of original options', async () => {
+      await fc.assert(
+        fc.asyncProperty(optionsArrayArb, filterQueryArb, (options, query) => {
           const { result } = renderHook(() => useFilterOptions({ options }));
 
           act(() => {
@@ -190,9 +190,9 @@ describe('useFilterOptions - Property-Based Tests', () => {
    * in filtered results if and only if L.toLowerCase().includes(Q.trim().toLowerCase()) returns true.
    */
   describe('Property 2: Case-Insensitive Match Correctness', () => {
-    it('options included iff label.toLowerCase().includes(query.trim().toLowerCase())', () => {
-      fc.assert(
-        fc.property(optionsArrayArb, filterQueryArb, (options, query) => {
+    it('options included iff label.toLowerCase().includes(query.trim().toLowerCase())', async () => {
+      await fc.assert(
+        fc.asyncProperty(optionsArrayArb, filterQueryArb, (options, query) => {
           const { result } = renderHook(() => useFilterOptions({ options }));
 
           act(() => {
@@ -231,9 +231,9 @@ describe('useFilterOptions - Property-Based Tests', () => {
    * the filtered options SHALL equal the original options array (identity property).
    */
   describe('Property 3: Empty Query Identity', () => {
-    it('empty or whitespace query returns all options unchanged', () => {
-      fc.assert(
-        fc.property(optionsArrayArb, whitespaceOnlyArb, (options, whitespaceQuery) => {
+    it('empty or whitespace query returns all options unchanged', async () => {
+      await fc.assert(
+        fc.asyncProperty(optionsArrayArb, whitespaceOnlyArb, (options, whitespaceQuery) => {
           const { result } = renderHook(() => useFilterOptions({ options }));
 
           act(() => {
@@ -252,9 +252,9 @@ describe('useFilterOptions - Property-Based Tests', () => {
       );
     });
 
-    it('empty string query returns all options unchanged', () => {
-      fc.assert(
-        fc.property(optionsArrayArb, (options) => {
+    it('empty string query returns all options unchanged', async () => {
+      await fc.assert(
+        fc.asyncProperty(optionsArrayArb, (options) => {
           const { result } = renderHook(() => useFilterOptions({ options }));
 
           // Initial state should have empty query
@@ -275,9 +275,9 @@ describe('useFilterOptions - Property-Based Tests', () => {
    * SHALL return the original options array unchanged.
    */
   describe('Property 4: Filter Reset Round-Trip', () => {
-    it('applying filter then resetFilter returns original options', () => {
-      fc.assert(
-        fc.property(optionsArrayArb, filterQueryArb, (options, query) => {
+    it('applying filter then resetFilter returns original options', async () => {
+      await fc.assert(
+        fc.asyncProperty(optionsArrayArb, filterQueryArb, (options, query) => {
           const { result } = renderHook(() => useFilterOptions({ options }));
 
           // Apply a filter
@@ -303,9 +303,9 @@ describe('useFilterOptions - Property-Based Tests', () => {
       );
     });
 
-    it('multiple filter-reset cycles always return to original state', () => {
-      fc.assert(
-        fc.property(
+    it('multiple filter-reset cycles always return to original state', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           optionsArrayArb,
           fc.array(filterQueryArb, { minLength: 1, maxLength: 5 }),
           (options, queries) => {

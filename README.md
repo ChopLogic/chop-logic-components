@@ -58,14 +58,31 @@ npm install chop-logic-components
 yarn add chop-logic-components
 ```
 
+Import components, hooks and enums from the package root (it is tree-shakeable, so only what you use is bundled),
+and wrap your app in `ThemeProvider`, which loads the global styles and the icon font:
+
+```tsx
+import { Button, ThemeProvider } from 'chop-logic-components';
+
+export const App = () => (
+  <ThemeProvider>
+    <Button label="Save" />
+  </ThemeProvider>
+);
+```
+
+Available entry points: `chop-logic-components`, `chop-logic-components/hooks`, `chop-logic-components/enums`,
+`chop-logic-components/utils`, and the stylesheets `chop-logic-components/styles/main.css` and
+`chop-logic-components/styles/icons.css`.
+
 ## 📜 Available NPM Scripts
 
 | Script            | Description                                                                                                                                           |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `start`           | Starts Storybook in development mode on port `6006` without opening a browser.                                                                        |
-| `build`           | Builds the TypeScript types and compiles the library using Vite.                                                                                      |
+| `build`           | Builds the library and its TypeScript types with tsdown, then checks the package with publint and attw.                                              |
 | `build:storybook` | Builds a static version of Storybook into the `storybook-static` directory.                                                                           |
-| `prepare`         | Runs the production build and sets up Husky git hooks.                                                                                                |
+| `prepare`         | Sets up Husky git hooks.                                                                                                                              |
 | `format`          | Formats all files using both Biome (for JS/TS) and Prettier (for MD/MDX).                                                                          |
 | `format:biome`    | Formats JS, TS, JSON, and CSS files using Biome.                                                                                                      |
 | `format:prettier` | Formats MD and MDX files using Prettier.                                                                                                           |

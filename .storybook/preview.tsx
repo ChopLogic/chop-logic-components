@@ -23,20 +23,6 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    options: {
-      storySort: {
-        order: [
-          'Introduction',
-          'Atoms',
-          'Molecules',
-          'Organisms',
-          'Hooks',
-          'Utilities',
-          'Theming',
-          '*',
-        ],
-      },
-    },
   },
 
   tags: ['autodocs'],

@@ -377,17 +377,10 @@ describe('FilterInput - Property-Based Tests', () => {
     vi.clearAllMocks();
   });
 
-  /**
-   * **Validates: Requirements 3.4, 3.5, 5.1, 5.2**
-   *
-   * Property 5: Clear Button Visibility Invariant
-   * _For any_ filter query value, the clear button is visible if and only if
-   * the trimmed query contains at least one non-whitespace character.
-   */
   describe('Property 5: Clear Button Visibility Invariant', () => {
-    it('clear button visible iff trimmed query has non-whitespace', () => {
-      fc.assert(
-        fc.property(filterValueArb, (value) => {
+    it('clear button visible iff trimmed query has non-whitespace', async () => {
+      await fc.assert(
+        fc.asyncProperty(filterValueArb, (value) => {
           const { container } = render(
             <FilterInput
               value={value}
@@ -414,9 +407,9 @@ describe('FilterInput - Property-Based Tests', () => {
       );
     });
 
-    it('clear button always hidden for whitespace-only values', () => {
-      fc.assert(
-        fc.property(whitespaceOnlyArb, (whitespaceValue) => {
+    it('clear button always hidden for whitespace-only values', async () => {
+      await fc.assert(
+        fc.asyncProperty(whitespaceOnlyArb, (whitespaceValue) => {
           const { container } = render(
             <FilterInput
               value={whitespaceValue}
@@ -437,9 +430,9 @@ describe('FilterInput - Property-Based Tests', () => {
       );
     });
 
-    it('clear button always visible for values with non-whitespace', () => {
-      fc.assert(
-        fc.property(nonWhitespaceValueArb, (nonWhitespaceValue) => {
+    it('clear button always visible for values with non-whitespace', async () => {
+      await fc.assert(
+        fc.asyncProperty(nonWhitespaceValueArb, (nonWhitespaceValue) => {
           const { container } = render(
             <FilterInput
               value={nonWhitespaceValue}

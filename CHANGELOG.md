@@ -4,6 +4,31 @@ All notable changes to this project will be listed in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### ⚠️ Breaking changes
+
+- The package now exposes only these entry points: `chop-logic-components`, `chop-logic-components/hooks`, `chop-logic-components/enums`, `chop-logic-components/utils` and `chop-logic-components/styles/*` (e.g. `styles/main.css`, `styles/icons.css`). The per-component deep imports (`chop-logic-components/atoms/button`, `…/hooks/use-debounce`, `…/contexts/theme`, etc.) were removed; import from the root instead, e.g. `import { Button } from 'chop-logic-components'`. The root entry is fully tree-shakeable, so bundle size does not change.
+- The `chop-logic-components/styles`, `chop-logic-components/styles/main` and `chop-logic-components/styles/icons` aliases were replaced by `chop-logic-components/styles/main.css` and `chop-logic-components/styles/icons.css`.
+- The main JS file is now `dist/index.js` (was `dist/index.es.js`).
+
+### Added
+
+- Added new Claude skills for working with Storybook
+- `publint` and `@arethetypeswrong/core` checks of the published package run as part of `npm run build`
+
+### Fixed
+
+- Published type declarations failing to resolve under `moduleResolution: node16` / `nodenext` (TS2834 / TS2305 on every import from `chop-logic-components`) because relative imports in the `.d.ts` files had no file extensions ([#265](https://github.com/ChopLogic/chop-logic-components/issues/265))
+- Subpath exports resolving to the types of the root entry, and subpath imports of hooks, HOCs and contexts failing at runtime
+- The icon font is no longer inlined as base64 into `icons.css` (339 kB → 12 kB); the font files ship next to it in `dist/assets/icons`
+
+### Changed
+
+- The library is built with [tsdown](https://tsdown.dev) instead of Vite library mode; type declarations are generated with TypeScript 7 (tsgo). The post-build scripts `generate-exports.js` and `fix-dts-extensions.js` and the `check:types-consumer` script were removed
+- Upgraded TypeScript to v7.1, Storybook to v11.1.2 (with server-side docgen), `@testing-library/jest-dom` to v8, `fast-check` to v5 and `jsdom` to v31, and updated other npm dependencies
+- `prepare` now only installs Husky hooks; the library build runs in `prepublishOnly`
+
 ## [4.7.0] - 2026-11-02
 
 ### Added

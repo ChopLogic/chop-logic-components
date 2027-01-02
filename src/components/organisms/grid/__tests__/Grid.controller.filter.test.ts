@@ -92,9 +92,9 @@ function withoutEmptyFields(state: GridFilterState): GridFilterState {
 
 describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
   describe("Clearing a field removes that field's conditions", () => {
-    it('should remove all conditions for the specified field', () => {
-      fc.assert(
-        fc.property(nonEmptyFilterStateArb, fieldNameArb, (initialState, targetField) => {
+    it('should remove all conditions for the specified field', async () => {
+      await fc.assert(
+        fc.asyncProperty(nonEmptyFilterStateArb, fieldNameArb, (initialState, targetField) => {
           // Ensure the target field has conditions
           const stateWithTarget: GridFilterState = {
             ...initialState,
@@ -112,9 +112,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
       );
     });
 
-    it('should report a change when clearing a field with conditions', () => {
-      fc.assert(
-        fc.property(nonEmptyConditionsArrayArb, fieldNameArb, (conditions, targetField) => {
+    it('should report a change when clearing a field with conditions', async () => {
+      await fc.assert(
+        fc.asyncProperty(nonEmptyConditionsArrayArb, fieldNameArb, (conditions, targetField) => {
           const initialState: GridFilterState = { [targetField]: conditions };
 
           const [nextState, wasChanged] = clearFieldViaHook(initialState, targetField);
@@ -128,9 +128,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
   });
 
   describe('Other columns remain unchanged', () => {
-    it('should not modify conditions on other columns when clearing a specific field', () => {
-      fc.assert(
-        fc.property(
+    it('should not modify conditions on other columns when clearing a specific field', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           filterStateArb,
           fieldNameArb,
           fieldNameArb,
@@ -166,9 +166,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
       );
     });
 
-    it("should preserve other columns' condition values", () => {
-      fc.assert(
-        fc.property(
+    it("should preserve other columns' condition values", async () => {
+      await fc.assert(
+        fc.asyncProperty(
           nonEmptyConditionsArrayArb,
           nonEmptyConditionsArrayArb,
           (targetConditions, otherConditions) => {
@@ -188,9 +188,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
   });
 
   describe('Clearing an empty/non-existent field is a no-op', () => {
-    it('should not report a change when clearing a field that does not exist', () => {
-      fc.assert(
-        fc.property(filterStateArb, (initialState) => {
+    it('should not report a change when clearing a field that does not exist', async () => {
+      await fc.assert(
+        fc.asyncProperty(filterStateArb, (initialState) => {
           // Use a field name that definitely doesn't exist
           const nonExistentField = 'definitely_not_a_field_xyz_123';
 
@@ -203,9 +203,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
       );
     });
 
-    it('should not report a change when clearing a field with no seeded conditions', () => {
-      fc.assert(
-        fc.property(filterStateArb, fieldNameArb, (baseState, targetField) => {
+    it('should not report a change when clearing a field with no seeded conditions', async () => {
+      await fc.assert(
+        fc.asyncProperty(filterStateArb, fieldNameArb, (baseState, targetField) => {
           // Create a state where the target field has an empty array (never seeded)
           const initialState: GridFilterState = {
             ...baseState,
@@ -223,9 +223,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
   });
 
   describe('Clearing is idempotent (clearing twice equals clearing once)', () => {
-    it('should produce the same result when clearing the same field twice', () => {
-      fc.assert(
-        fc.property(nonEmptyFilterStateArb, fieldNameArb, (baseState, targetField) => {
+    it('should produce the same result when clearing the same field twice', async () => {
+      await fc.assert(
+        fc.asyncProperty(nonEmptyFilterStateArb, fieldNameArb, (baseState, targetField) => {
           // Ensure the target field has conditions
           const initialState: GridFilterState = {
             ...baseState,
@@ -260,9 +260,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
       );
     });
 
-    it('should produce identical results regardless of how many times clear is called', () => {
-      fc.assert(
-        fc.property(
+    it('should produce identical results regardless of how many times clear is called', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           nonEmptyFilterStateArb,
           fieldNameArb,
           fc.integer({ min: 1, max: 10 }),
@@ -300,9 +300,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
   });
 
   describe('Combined isolation and idempotence properties', () => {
-    it('should maintain isolation across multiple clear operations', () => {
-      fc.assert(
-        fc.property(
+    it('should maintain isolation across multiple clear operations', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           nonEmptyConditionsArrayArb,
           nonEmptyConditionsArrayArb,
           nonEmptyConditionsArrayArb,
@@ -344,9 +344,9 @@ describe('Clear behavior via useGridFilter (isolation and idempotence)', () => {
       );
     });
 
-    it('should correctly clear all fields in any order', () => {
-      fc.assert(
-        fc.property(
+    it('should correctly clear all fields in any order', async () => {
+      await fc.assert(
+        fc.asyncProperty(
           nonEmptyConditionsArrayArb,
           nonEmptyConditionsArrayArb,
           fc.shuffledSubarray(['name', 'email'], { minLength: 2, maxLength: 2 }),
